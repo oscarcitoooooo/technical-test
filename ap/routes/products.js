@@ -1,28 +1,41 @@
 const express = require('express');
 const router = express.Router();
+const Product = require('../models/product');
+
 let products = [];
 
-// GET /products - Get all products
 router.get('/', (req, res) => {
     res.status(200).json(products);
 });
 
-// POST /products - Create product
 router.post('/', (req, res) => {
     const { name, descr, price } = req.body;
-    const newProduct = {
-        id: products.length + 1,
+
+    const newProduct = new Product(
+        products.length + 1,
         name,
         descr,
         price,
-        creationDate: new Date()
-    };
+        new Date()
+    );
+
     products.push(newProduct);
+
     res.status(201).json(newProduct);
 });
 
-/**
- * Were missing some routes here...
- */
+router.get('/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+
+    const product = products.find(p => p.id === id);
+
+    if (!product) {
+        return res.status(404).json({
+            message: 'Product not found'
+        });
+    }
+
+    res.status(200).json(product);
+});
 
 module.exports = router;
